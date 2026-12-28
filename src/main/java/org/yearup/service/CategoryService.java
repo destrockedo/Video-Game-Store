@@ -33,17 +33,32 @@ public class CategoryService
     public Category create(Category category)
     {
         // create a new category
-        return null;
+        // Ignore a supplied ID so POST always inserts a new row.
+        category.setCategoryId(0);
+        return categoryRepository.save(category);
     }
 
     public Category update(int categoryId, Category category)
     {
         // update category and return the updated category
-        return null;
+        // The URL decides which row changes.
+        Category existing = getById(categoryId);
+
+        if (existing == null)
+        {
+            return null;
+        }
+
+        existing.setName(category.getName());
+        existing.setDescription(category.getDescription());
+        return categoryRepository.save(existing);
     }
 
+    // The controller checks that the category exists first.
     public void delete(int categoryId)
     {
         // delete category
+        categoryRepository.deleteById(categoryId);
+
     }
 }
