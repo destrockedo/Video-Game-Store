@@ -6,9 +6,10 @@ import org.yearup.models.Product;
 import org.yearup.service.ProductService;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class ProductServiceTest
 {
@@ -18,7 +19,7 @@ class ProductServiceTest
     @BeforeEach
     void setUp()
     {
-        // Use a fresh fake repository so tests never touch MySQL.
+        // Uses a fake repository so it can be tested.
         productRepository = mock(ProductRepository.class);
         productService = new ProductService(productRepository);
     }
@@ -79,5 +80,28 @@ class ProductServiceTest
         // Both exact prices count. A different category must stay out.
         assertEquals(List.of(low, high), productService.search(1, min, max, "rpg"));
         assertEquals(List.of(), productService.search(1, min, max, "Puzzle"));
+    }
+    @Test
+    void update_savesNewStockOnTheExistingGame()
+    {
+        // Simulate the database row and the incoming PUT body separately.
+        Product existing = game(1, "25.00", "RPG", false);
+        existing.setStock(10);
+
+        Product request = game(0, "30.00", "RPG", true);
+        request.setStock(4);
+        request.setDescription("Updated edition");
+
+        when(productRepository.findById(1)).thenReturn(Optional.of(existing));
+        when(productRepository.save(existing)).thenReturn(existing);
+
+        Product updated = productService.update(1, request);
+
+        // Verify the same row was saved with the new stock and details.
+        verify(productRepository).save(existing);
+        assertEquals(1, updated.getProductId());
+        assertEquals(4, existing.getStock());
+        assertEquals(new BigDecimal("30.00"), updated.getPrice());
+        assertEquals("Updated edition", updated.getDescription());
     }
 }
