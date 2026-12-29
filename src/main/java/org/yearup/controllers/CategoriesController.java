@@ -85,26 +85,48 @@ public class CategoriesController
 
     // add annotation to call this method for a POST action
     // add annotation to ensure that only an ADMIN can call this function
+    // Only admins can create, change or remove categories.
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Category> addCategory(@RequestBody Category category)
     {
+        Category saved = categoryService.create(category);
         // insert the category and return it with status 201 Created
-        return null;
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
-
     // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
     // add annotation to ensure that only an ADMIN can call this function
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Category updateCategory(@PathVariable int id, @RequestBody Category category)
     {
+        Category updated = categoryService.update(id, category);
+
+        if (updated == null)
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No category with id " + id);
+        }
         // update the category by id and return the updated category (200 OK)
-        return null;
+        return updated;
+
     }
 
 
     // add annotation to call this method for a DELETE action - the url path must include the categoryId
     // add annotation to ensure that only an ADMIN can call this function
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable int id)
     {
-        // delete the category by id and return status 204 No Content
-        return null;
+        // Check first because deleteById silently skips missing rows.
+        if (categoryService.getById(id) == null)
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No category with id " + id);
+        }
+
+        categoryService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
