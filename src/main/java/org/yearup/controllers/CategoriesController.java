@@ -1,8 +1,11 @@
 package org.yearup.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Category;
 import org.yearup.models.Product;
 import org.yearup.service.CategoryService;
@@ -34,26 +37,50 @@ public class CategoriesController
     }
 
     // add the appropriate annotation for a get action
+    // Anyone can browse the category list.
+    @GetMapping
+    @PreAuthorize("permitAll()")
     public List<Category> getAll()
     {
         // find and return all categories
-        return null;
+        return categoryService.getAllCategories();
+
     }
 
     // add the appropriate annotation for a get action
+    @GetMapping("/{id}")
+    @PreAuthorize("permitAll()")
     public Category getById(@PathVariable int id)
     {
         // get the category by id
-        return null;
+        Category category = categoryService.getById(id);
+
+        // A missing category should give the client a 404.
+        if (category == null)
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No category with id " + id);
+        }
+
+        return category;
     }
+
 
     // the url to return all products in category 1 would look like this
     // http://localhost:8080/categories/1/products
     @GetMapping("{categoryId}/products")
+    @PreAuthorize("permitAll()")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
         // get a list of product by categoryId
-        return null;
+        // An existing category can have zero games.
+        if (categoryService.getById(categoryId) == null)
+        {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No category with id " + categoryId);
+        }
+
+        return productService.listByCategoryId(categoryId);
     }
 
     // add annotation to call this method for a POST action
