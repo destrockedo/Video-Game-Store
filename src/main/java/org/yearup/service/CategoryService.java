@@ -16,7 +16,7 @@ public class CategoryService
         this.categoryRepository = categoryRepository;
     }
 
-    // Return every catagory in database
+    // Return every category in database
     public List<Category> getAllCategories()
     {
         // get all categories

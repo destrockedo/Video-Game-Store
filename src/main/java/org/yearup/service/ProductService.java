@@ -63,7 +63,7 @@ public class ProductService
         existing.setSubCategory(product.getSubCategory());
 
         // Copy the new stock before saving the existing product.
-        //stock was not orginally being changed when u[dated
+        //stock was not Originally being changed when updated
         existing.setStock(product.getStock());
         existing.setFeatured(product.isFeatured());
         existing.setImageUrl(product.getImageUrl());
