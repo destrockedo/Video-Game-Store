@@ -19,26 +19,28 @@ public class ProductService
 
     public List<Product> search(Integer categoryId, BigDecimal minPrice, BigDecimal maxPrice, String subCategory)
     {
-        // Start with the selected category or the whole catalog.
-
+        // Start with the selected category or the whole inventory
         List<Product> products = categoryId != null
                 ? productRepository.findByCategoryId(categoryId)
                 : productRepository.findAll();
 
-        // Apply only the requested filters. Include both price limits.
+        // Apply only the requested filters including both price limits
         return products.stream()
                        .filter(p -> minPrice == null || p.getPrice().compareTo(minPrice) >= 0)
                        .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
                        .filter(p -> subCategory == null || subCategory.equalsIgnoreCase(p.getSubCategory()))
                        //.filter(Product::isFeatured)
                 //line was filtering out every product that wasn't featured, even when the customer wanted to see all products
+                //Halo
                        .toList();
     }
 
+    //List category by id
     public List<Product> listByCategoryId(int categoryId)
     {
         return productRepository.findByCategoryId(categoryId);
     }
+
 
     public Product getById(int productId)
     {
@@ -63,7 +65,7 @@ public class ProductService
         existing.setSubCategory(product.getSubCategory());
 
         // Copy the new stock before saving the existing product.
-        //stock was not Originally being changed when updated
+        //stock was not Originally being changed when updated just the price alone even after Succesful put
         existing.setStock(product.getStock());
         existing.setFeatured(product.isFeatured());
         existing.setImageUrl(product.getImageUrl());

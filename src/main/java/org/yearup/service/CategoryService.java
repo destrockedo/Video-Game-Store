@@ -6,9 +6,12 @@ import org.yearup.repository.CategoryRepository;
 
 import java.util.List;
 
+// Tells Spring to create and manage this service
+// so it can be injected into other classes.
 @Service
 public class CategoryService
 {
+    //categoryRepository communicates with database
     private final CategoryRepository categoryRepository;
 
     public CategoryService(CategoryRepository categoryRepository)
@@ -19,21 +22,21 @@ public class CategoryService
     // Return every category in database
     public List<Category> getAllCategories()
     {
-        // get all categories
+        // gets all categories
         return categoryRepository.findAll();
     }
 
     // A missing category becomes null so the controller can return 404.
     public Category getById(int categoryId)
     {
-        // get category by id
+        // get category by id else return null
         return categoryRepository.findById(categoryId).orElse(null);
     }
 
     public Category create(Category category)
     {
-        // create a new category
-        // Ignore a supplied ID so POST always inserts a new row.
+        // Reset the ID to 0 so JPA treats this as a new category
+        //Sql will automatically gen a new id
         category.setCategoryId(0);
         return categoryRepository.save(category);
     }
