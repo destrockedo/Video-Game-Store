@@ -72,7 +72,7 @@
 
 ![Main menu](images/menu.png)
 
-![One feature in action](images/receipt.png)
+![One feature in action](images/filter.png)
 
 ## A piece of code I am proud of
 
@@ -81,6 +81,20 @@
      demo day and what you talk about in an interview. -->
 
 ```java
+ @DeleteMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<Void> deleteCategory(@PathVariable int id)
+{
+    // Check first because deleteById silently skips missing rows.
+    if (categoryService.getById(id) == null)
+    {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                "No category with id " + id);
+    }
+
+    categoryService.delete(id);
+    return ResponseEntity.noContent().build();
+}
 
 
 ```
